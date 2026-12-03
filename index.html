@@ -126,6 +126,32 @@
   footer{font-size:12.5px;color:var(--muted);text-align:center;margin-top:28px;line-height:1.75}
   footer .made{display:block;margin-top:8px;font-size:12px;color:#b3a59a}
 
+
+  /* 동네 생활 */
+  .today{position:relative;background:var(--lemon);border-radius:18px;padding:12px 16px;margin:0 0 18px;font-size:14.5px}
+  .today::after{content:"";position:absolute;left:28px;bottom:-8px;border:8px solid transparent;border-top-color:var(--lemon);border-bottom:0}
+  .today b{font-weight:700}
+  .spots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:0 14px}
+  .spot{position:relative;border:1px solid var(--line);border-radius:18px;padding:22px 16px 6px;margin:12px 0 16px;overflow:hidden}
+  .spot::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;
+    background:repeating-linear-gradient(90deg,var(--accent-fill) 0 18px,#fff 18px 36px)}
+  .spot::after{content:"";position:absolute;left:0;right:0;top:10px;height:8px;
+    background:radial-gradient(circle at 9px 0,var(--accent-fill) 8px,transparent 8.5px) 0 0/36px 8px repeat-x,
+               radial-gradient(circle at 27px 0,#f3d9cc 8px,transparent 8.5px) 0 0/36px 8px repeat-x}
+  .spot-head{display:flex;align-items:center;gap:12px;margin:6px 0 10px}
+  .spot-head b{font-size:17px}
+  .sticker{width:50px;height:50px;flex:0 0 auto;border-radius:50%;background:var(--peach);border:3px solid #fff;box-shadow:0 0 0 1.5px var(--line);
+    display:flex;align-items:center;justify-content:center;font-size:26px;transform:rotate(-10deg)}
+  .week{display:flex;gap:5px;margin:0 0 8px}
+  .week span{flex:1;text-align:center;font-size:12.5px;color:#c0b4aa;background:var(--bg);border-radius:10px;padding:4px 0}
+  .week span.on{background:var(--peach);color:var(--accent);font-weight:700}
+  .week span.now{outline:2px solid var(--accent-fill);outline-offset:1px}
+  .where{list-style:none;padding:0;margin:0 0 6px}
+  .where li{display:flex;gap:10px;align-items:baseline;padding:6px 2px;border-bottom:1px dashed var(--line)}
+  .where li:last-child{border-bottom:0}
+  .where em{font-style:normal;font-weight:700;color:var(--accent);width:1.6em;flex:0 0 auto}
+  .where li.now{background:var(--lemon);border-radius:10px;padding-left:8px}
+  .where li.now::after{content:"오늘";margin-left:auto;font-size:11px;font-weight:700;color:var(--accent);background:#fff;border-radius:10px;padding:0 7px}
   /* zoom */
   .fig img{cursor:zoom-in}
   .fig figcaption::after{content:" · 눌러서 크게 보기";color:var(--accent)}
@@ -221,7 +247,7 @@
   <a class="tile" href="#home"><i>🛠️</i><b>설치 · 치수</b><span>타공 · 정수기 · 벌레 예방</span></a>
   <a class="tile" href="#trash"><i>♻️</i><b>쓰레기</b><span>분리수거 · 음식물 · 대형폐기물</span></a>
   <a class="tile" href="#contract"><i>📄</i><b>계약 · 퇴거</b><span>위약금 · 전대 · 보증보험</span></a>
-  <a class="tile" href="#town"><i>🍢</i><b>동네 생활</b><span>순대트럭 요일별 위치</span></a>
+  <a class="tile" href="#town"><i>🍢</i><b>동네 생활</b><span>푸드트럭 · 주변 정보</span></a>
 </div>
 
 <div class="notice">
@@ -500,14 +526,25 @@
 <!-- 10 -->
 <section id="town">
   <h2><span class="no">9</span>동네 생활 정보</h2>
-  <h3>🚚 순대트럭 요일별 위치</h3>
-  <table>
-    <tr><th style="width:22%">요일</th><th>위치</th></tr>
-    <tr><td>목요일</td><td>상봉역 5번 출구 농협 앞</td></tr>
-    <tr><td>금요일</td><td>신한은행 상봉역점 앞</td></tr>
-    <tr><td>토요일</td><td>상봉역 3번 출구 파리바게뜨 앞</td></tr>
-  </table>
-  <p class="small">가격 예: 모둠 8,000원, 토종 9,000원. 그날 소진 여부는 트럭 인스타그램에 올라옵니다. 요일과 위치는 바뀔 수 있습니다. <span class="tag check">확인 필요</span></p>
+  <div class="today" id="town-today" hidden></div>
+
+  <h3>🚚 푸드트럭</h3>
+  <p class="small">요일과 위치는 바뀔 수 있어요. 가기 전에 트럭 인스타그램을 확인하세요.</p>
+
+  <div class="spots">
+  <!-- 트럭 카드: 새 트럭은 이 div.spot 하나를 복사해서 고치면 됩니다. data-day: 0=일 1=월 … 6=토 -->
+  <div class="spot">
+    <div class="spot-head"><span class="sticker">🍢</span><div><b>순대트럭</b> <span class="tag check">확인 필요</span><br><span class="small">모둠 8,000원 · 토종 9,000원</span></div></div>
+    <div class="week"><span>월</span><span>화</span><span>수</span><span class="on">목</span><span class="on">금</span><span class="on">토</span><span>일</span></div>
+    <ul class="where">
+      <li data-day="4"><em>목</em>상봉역 5번 출구 농협 앞</li>
+      <li data-day="5"><em>금</em>신한은행 상봉역점 앞</li>
+      <li data-day="6"><em>토</em>상봉역 3번 출구 파리바게뜨 앞</li>
+    </ul>
+    <p class="small">요일·위치는 그때그때 달라질 수 있어요. 그날 오는지, 다 팔렸는지는 트럭 인스타그램에서 확인하세요.</p>
+  </div>
+  </div>
+
   <div class="photo" id="photo-truck"><b>📷 사진 필요 (선택)</b><br>순대트럭 사진 또는 인스타그램 계정 캡처</div>
 
 </section>
@@ -587,6 +624,18 @@
   });
   var start=location.hash.slice(1); show(ids.indexOf(start)>=0?start:'');
   window.addEventListener('load',function(){ if(b.classList.contains('reading')) try{window.scrollTo(0,0);}catch(e){} });
+  // 동네 생활: 오늘 오는 트럭
+  (function(){
+    var d=new Date().getDay(), DN='일월화수목금토', hits=[];
+    [].forEach.call(document.querySelectorAll('#town .spot'),function(sp){
+      var ws=sp.querySelectorAll('.week span'); var wi=(d+6)%7; if(ws[wi]) ws[wi].classList.add('now');
+      var li=sp.querySelector('.where li[data-day="'+d+'"]');
+      if(li){ li.classList.add('now'); hits.push(sp.querySelector('.sticker').textContent+' <b>'+sp.querySelector('.spot-head b').textContent+'</b>: '+li.childNodes[1].textContent.trim()); }
+    });
+    var t=document.getElementById('town-today'); if(!t) return;
+    t.innerHTML= hits.length ? '오늘('+DN[d]+')은 보통 이렇게 와요!<br>'+hits.join('<br>')+'<br><span class="small">트럭 사정에 따라 그날그날 달라질 수 있어요.</span>' : '오늘('+DN[d]+')은 오는 푸드트럭이 없어요 🥲';
+    t.hidden=false;
+  })();
   // 이용 고지 (처음 한 번)
   var cm=document.getElementById('consent'), KEY='sz-guide-consent-v1';
   function openC(){ cm.classList.add('on'); b.classList.add('modal-open'); document.getElementById('consent-ok').focus(); }

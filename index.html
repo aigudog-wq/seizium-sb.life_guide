@@ -577,6 +577,7 @@
   잘못된 내용이나 삭제 요청은 대화방에 알려 주세요.<br>
   <button type="button" class="linkbtn" data-consent>이용 고지 다시 보기</button>
   <span class="made">🧡 입주민이 함께 만든 가이드</span>
+  <span class="made" id="visits" hidden></span>
 </footer>
 
 </div>
@@ -592,6 +593,7 @@
         <li><b>4. 책임의 제한</b>이용자가 이 가이드의 내용을 믿고 한 판단이나 행동으로 생긴 재산상·신체상 손해에 대해, 작성자는 법령이 허용하는 범위에서 책임을 지지 않습니다. 최종 판단과 그 결과에 대한 책임은 이용자 본인에게 있습니다.</li>
         <li><b>5. 업체 정보</b>소개된 업체 정보는 공지된 내용을 옮긴 것으로, 특정 업체에 대한 추천이나 보증이 아닙니다.</li>
         <li><b>6. 안전</b>가스·전기·보일러 등 안전과 관련된 문제는 직접 조치하지 말고 관리사무소나 전문 업체에 문의하세요. 위급한 상황에서는 119에 신고하세요.</li>
+        <li><b>7. 방문 통계</b>얼마나 많은 분이 보시는지 알기 위해 익명 방문 통계(GoatCounter)를 사용합니다. 쿠키를 쓰지 않고, 이름·연락처 등 개인을 알아볼 수 있는 정보는 모으지 않습니다.</li>
       </ol>
     </div>
     <div class="foot"><button type="button" class="btn ok" id="consent-ok">위 내용을 확인했습니다</button></div>
@@ -622,6 +624,12 @@
   function go(id){
     show(id);
     try{ history.pushState({id:id},'',id?('#'+id):location.pathname+location.search); }catch(e){}
+    count(id);
+  }
+  // 방문 통계: 항목별로도 집계 (첫 화면은 GoatCounter가 자동 집계)
+  function count(id){
+    if(!id) return;
+    try{ window.goatcounter && window.goatcounter.count && window.goatcounter.count({path:location.pathname+'#'+id, title:document.title+' - '+id}); }catch(e){}
   }
   // 모든 내부 이동을 직접 처리 (해시 변경에 의존하지 않음)
   document.addEventListener('click',function(ev){
@@ -644,7 +652,12 @@
     if(z.classList.contains('on') && (ev.target===z || ev.target.closest('#zoom button'))) z.classList.remove('on');
   });
   var start=location.hash.slice(1); show(ids.indexOf(start)>=0?start:'');
-  window.addEventListener('load',function(){ if(b.classList.contains('reading')) try{window.scrollTo(0,0);}catch(e){} });
+  window.addEventListener('load',function(){ if(b.classList.contains('reading')) try{window.scrollTo(0,0);}catch(e){}
+    if(ids.indexOf(start)>=0) count(start);
+    // 누적 방문 수 (GoatCounter 설정에서 visitor counter 허용 필요, 실패하면 표시 안 함)
+    try{ fetch('https://wonch30.goatcounter.com/counter/TOTAL.json').then(function(r){return r.ok?r.json():null;}).then(function(j){
+      if(!j||!j.count) return; var v=document.getElementById('visits'); v.textContent='👀 지금까지 '+j.count+'번 방문했어요'; v.hidden=false; }).catch(function(){}); }catch(e){}
+  });
   // 동네 생활: 오늘 오는 트럭
   (function(){
     var d=new Date().getDay(), DN='일월화수목금토', hits=[];
@@ -658,7 +671,7 @@
     t.hidden=false;
   })();
   // 이용 고지 (처음 한 번)
-  var cm=document.getElementById('consent'), KEY='sz-guide-consent-v1';
+  var cm=document.getElementById('consent'), KEY='sz-guide-consent-v2';
   function openC(){ cm.classList.add('on'); b.classList.add('modal-open'); document.getElementById('consent-ok').focus(); }
   function closeC(){ cm.classList.remove('on'); b.classList.remove('modal-open'); try{localStorage.setItem(KEY,'1');}catch(e){} }
   document.getElementById('consent-ok').addEventListener('click',closeC);
@@ -667,5 +680,6 @@
   if(!seen) openC();
 })();
 </script>
+<script data-goatcounter="https://wonch30.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
